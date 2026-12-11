@@ -48,7 +48,7 @@ function IntroScreen({ onStart }) {
         Why Has Your Weight Loss Stalled on GLP-1?
       </h1>
       <p style={{ fontSize: 16, color: S.muted, lineHeight: 1.7, marginBottom: "2rem" }}>
-        You're paying hundreds of dollars a month for medication that worked — and now it doesn't. Answer 10 questions and find out exactly which of the 4 plateau patterns is keeping you stuck, plus a personalized 3-step protocol to break through it.
+        You're paying hundreds of dollars a month for medication that worked — and now it doesn't. Answer 12 quick questions and find out exactly which of the 4 plateau patterns is keeping you stuck, plus a personalized 3-step protocol to break through it.
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: "2rem" }}>
         {["Discover your specific plateau type", "Get a 3-step personalized protocol", "Understand why eating less made it worse"].map((item) => (
@@ -165,6 +165,33 @@ function ResultScreen({ result, totals, userName, onRestart }) {
   );
 }
 
+// The Systeme email links here as ?email=...&name=... so results can be tagged on the contact.
+const params = new URLSearchParams(window.location.search);
+const CONTACT = {
+  email: (params.get("email") || "").trim(),
+  firstName: (params.get("name") || "").trim(),
+};
+
+function sendResultToSysteme(winner, answers) {
+  // Skip when there's no real email (direct visitors, or an unfilled {email} merge tag).
+  if (!/^[^\s@{}]+@[^\s@{}]+\.[^\s@{}]+$/.test(CONTACT.email)) return;
+  const qualifiers = {};
+  QUESTIONS.forEach((q, i) => {
+    if (q.qualifier && answers[i]) qualifiers[q.qualifier] = answers[i].value;
+  });
+  fetch("/.netlify/functions/quiz-to-systeme", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...CONTACT,
+      pattern: RESULT_TYPES[winner].label,
+      lbsToLose: qualifiers.lbsToLose,
+      ageRange: qualifiers.ageRange,
+    }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 export default function App() {
   const [phase, setPhase] = useState("intro");
   const [step, setStep] = useState(0);
@@ -183,6 +210,7 @@ export default function App() {
     const { winner, totals } = calcResult(answers);
     setResultData({ winner, totals });
     setPhase("result");
+    sendResultToSysteme(winner, answers);
   }
   function handleRestart() { setPhase("intro"); setStep(0); setAnswers({}); setResultData(null); }
 

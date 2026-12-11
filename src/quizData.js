@@ -99,6 +99,29 @@ export const QUESTIONS = [
       { label: "That no matter what I do, I just can't make this work", scores: { A: 1, B: 1, C: 1, D: 3 } },
     ],
   },
+  // Qualifying questions: they don't change the plateau result; they tag the contact in Systeme.
+  {
+    id: 11,
+    qualifier: "lbsToLose",
+    text: "About how much weight do you still want to lose?",
+    options: [
+      { label: "Less than 20 lbs", value: 10, scores: { A: 0, B: 0, C: 0, D: 0 } },
+      { label: "20–39 lbs", value: 30, scores: { A: 0, B: 0, C: 0, D: 0 } },
+      { label: "40–74 lbs", value: 50, scores: { A: 0, B: 0, C: 0, D: 0 } },
+      { label: "75+ lbs", value: 80, scores: { A: 0, B: 0, C: 0, D: 0 } },
+    ],
+  },
+  {
+    id: 12,
+    qualifier: "ageRange",
+    text: "Which age range are you in?",
+    options: [
+      { label: "Under 40", value: "under-40", scores: { A: 0, B: 0, C: 0, D: 0 } },
+      { label: "40–49", value: "40-49", scores: { A: 0, B: 0, C: 0, D: 0 } },
+      { label: "50–59", value: "50-59", scores: { A: 0, B: 0, C: 0, D: 0 } },
+      { label: "60+", value: "60-plus", scores: { A: 0, B: 0, C: 0, D: 0 } },
+    ],
+  },
 ];
 
 export const RESULT_TYPES = {
